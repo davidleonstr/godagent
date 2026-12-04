@@ -1,7 +1,8 @@
+include assets/favicon-white.png
 include README.md
 include requirements.txt
 include pyproject.toml
 include main.py
 recursive-include godagent *.py
 recursive-include examples *.py
-global-exclude *.py[cod] __pycache__ backup.xml
+global-exclude *.py[cod] __pycache__
