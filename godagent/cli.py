@@ -4,6 +4,7 @@ import os
 import sys
 import threading
 from pathlib import Path
+import getpass
 
 from . import __version__
 from . import screen as screen_mod
@@ -14,6 +15,18 @@ from .safety import Safety
 from .ui import UI
 
 __all__ = ["build_parser", "main"]
+
+def resolve_api_key(a):
+    if a.api_key:
+        return a.api_key
+    if os.environ.get("OPENAI_API_KEY"):
+        return ""
+    if not sys.stdin.isatty():  # piped/non-interactive: nothing to prompt on
+        return ""
+    try:
+        return getpass.getpass("API key (input hidden, Enter to skip for local servers): ").strip()
+    except (EOFError, KeyboardInterrupt):
+        return ""
 
 def build_parser():
     ap = argparse.ArgumentParser(prog="godagent", description=__doc__)
@@ -32,6 +45,7 @@ def build_parser():
 
 def main(argv=None):
     a = build_parser().parse_args(argv)
+    a.api_key = resolve_api_key(a)
 
     Path(a.log).parent.mkdir(parents=True, exist_ok=True)
     screen_mod.make_dpi_aware()
